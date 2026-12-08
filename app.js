@@ -237,7 +237,7 @@
     while (view.shown < view.rows.length && $('sentinel').getBoundingClientRect().top < window.innerHeight + 900 && guard++ < 10) showMore(PAGE);
   }
   function updateJumpLabel() {
-    var top = $('header').getBoundingClientRect().bottom, label = null;
+    var top = $('stickyBar').getBoundingClientRect().bottom, label = null;
     for (var i = 0; i < view.cards.length; i++) {
       if (view.cards[i].getBoundingClientRect().bottom > top + 4) { label = view.cards[i].dataset.m; break; }
     }
@@ -313,7 +313,7 @@
     }
   }
   function openCal() {
-    var ym = view.cards.length ? (view.cards.filter(function (c) { return c.getBoundingClientRect().bottom > $('header').getBoundingClientRect().bottom; })[0] || view.cards[0]).dataset.ym : null;
+    var ym = view.cards.length ? (view.cards.filter(function (c) { return c.getBoundingClientRect().bottom > $('stickyBar').getBoundingClientRect().bottom; })[0] || view.cards[0]).dataset.ym : null;
     var now = new Date(); cal.y = ym ? Number(ym.slice(0, 4)) : now.getFullYear(); cal.m = ym ? Number(ym.slice(5)) - 1 : now.getMonth(); cal.mode = 'days';
     renderCal(); $('calWrap').hidden = false;
   }
@@ -332,7 +332,7 @@
     if (idx < 0) return;
     if (view.shown <= idx) showMore(idx + 1 - view.shown + 4);
     var card = view.cards[idx], anchor = t.month ? (card.parentNode.previousSibling || card) : card;
-    window.scrollTo(0, anchor.getBoundingClientRect().top + window.scrollY - $('header').getBoundingClientRect().bottom - 8);
+    window.scrollTo(0, anchor.getBoundingClientRect().top + window.scrollY - $('stickyBar').getBoundingClientRect().bottom - 8);
     fill(); updateJumpLabel();
   }
   $('jumpBtn').addEventListener('click', openCal);
@@ -1046,7 +1046,7 @@
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 25 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 26 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
     $('titleIn').value = getTitle(); $('titleMsg').textContent = ''; syncTitleUi(); $('sheetWrap').firstElementChild && ($('sheetWrap').firstElementChild.scrollTop = 0);
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}

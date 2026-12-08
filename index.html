@@ -63,17 +63,18 @@ button { cursor: pointer; }
 .app { max-width: 640px; margin: 0 auto; }
 
 /* 목록 화면 */
-.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; margin: 0 -16px 6px; padding: 14px 16px 22px; background: linear-gradient(var(--bg) calc(100% - 20px), transparent); }
-.top .icon-btn, .top .ghost, .top .search, .top .jump { background: var(--surface); border-color: transparent; box-shadow: 0 6px 18px rgba(60, 24, 120, 0.14), 0 1px 3px rgba(60, 24, 120, 0.1); }
+.top { position: static; margin: 0; padding: 18px 0 0; background: none; }
+.top .icon-btn, .top .ghost, .search, .jump { background: var(--surface); border-color: transparent; box-shadow: 0 6px 18px rgba(60, 24, 120, 0.14), 0 1px 3px rgba(60, 24, 120, 0.1); }
 .top .icon-btn { width: 40px; height: 40px; }
 .top .ghost { padding: 9px 16px; }
-.top .search, .top .jump { min-height: 46px; border-radius: 16px; }
-.top .search-row { margin-top: 14px; gap: 10px; }
+.search, .jump { min-height: 46px; border-radius: 16px; }
+.search-row { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; margin: 0 -16px; padding: 12px 16px 20px; gap: 10px; background: color-mix(in srgb, var(--bg) 62%, transparent); -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) { .search-row { -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); } }
 .top-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .top h1 { margin: 0; font: 700 28px/1.2 var(--font-display); letter-spacing: -0.01em; }
 .today { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
 .ghost { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 14px; color: var(--muted); }
-.search-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.search-row { display: flex; align-items: center; gap: 8px; }
 .search-wrap { position: relative; flex: 1; min-width: 0; }
 .jump { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-size: 14px; font-variant-numeric: tabular-nums; }
 .jump svg { width: 16px; height: 16px; color: var(--accent); }
@@ -258,7 +259,10 @@ textarea.input { min-height: 240px; resize: none; padding: 14px; font: 400 17px/
         <button class="ghost" id="openBackup" type="button">설정</button>
       </div>
     </div>
-    <div class="search-row">
+    <div class="notice" id="migNotice" hidden>일기를 새 저장 방식으로 정리하고 있어요. 잠시만 기다려 주세요.</div>
+    <div class="notice" id="memNotice" hidden>이 브라우저에서는 저장 공간을 쓸 수 없어요. 지금 쓰는 일기는 페이지를 닫으면 사라져요. 백업 파일로 저장해 두세요.</div>
+  </header>
+    <div class="search-row" id="stickyBar">
       <div class="search-wrap">
         <input class="search" id="search" type="search" placeholder="일기 검색" aria-label="일기 검색" autocomplete="off" enterkeyhint="search">
         <button class="clear" id="clearSearch" type="button" aria-label="검색어 지우기" hidden><span aria-hidden="true">×</span></button>
@@ -268,9 +272,6 @@ textarea.input { min-height: 240px; resize: none; padding: 14px; font: 400 17px/
         <span id="jumpLabel"></span>
       </button>
     </div>
-    <div class="notice" id="migNotice" hidden>일기를 새 저장 방식으로 정리하고 있어요. 잠시만 기다려 주세요.</div>
-    <div class="notice" id="memNotice" hidden>이 브라우저에서는 저장 공간을 쓸 수 없어요. 지금 쓰는 일기는 페이지를 닫으면 사라져요. 백업 파일로 저장해 두세요.</div>
-  </header>
   <main id="listRoot"></main>
   <div id="sentinel"></div>
 </div>
