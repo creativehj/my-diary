@@ -1046,7 +1046,7 @@
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 23 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 24 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
     $('titleIn').value = getTitle(); $('titleMsg').textContent = ''; syncTitleUi(); $('sheetWrap').firstElementChild && ($('sheetWrap').firstElementChild.scrollTop = 0);
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}
