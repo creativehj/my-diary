@@ -5,10 +5,34 @@
   ];
   var WMAP = {}; WEATHER.forEach(function (w) { WMAP[w[0]] = w; });
 
+  /* 날씨·장소 아이콘: 이모지 대신 글자색(currentColor)을 따라가는 선 아이콘 */
+  var CLOUD = 'M7 15h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 7.5 7.6 3.7 3.7 0 0 0 7 15z';
+  var ICONS = {
+    sunny: { c: [[12, 12, 4]], d: 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4' },
+    partly: { c: [[8, 9, 2.8]], d: 'M8 3.2v1.5M2.2 9h1.5M3.9 4.9l1 1M12.1 4.9l-1 1M10 20h8a3.2 3.2 0 0 0 .4-6.4A4.4 4.4 0 0 0 10.2 13 3.5 3.5 0 0 0 10 20z' },
+    cloudy: { d: 'M7 18h10a4 4 0 0 0 .6-7.96A5.5 5.5 0 0 0 7.2 9.6 4.2 4.2 0 0 0 7 18z' },
+    rain: { d: CLOUD + 'M8 18l-1 3M12 18l-1 3M16 18l-1 3' },
+    snow: { d: 'M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 6.5l2.5-2M9.5 19.5L12 17.5l2.5 2' },
+    wind: { d: 'M3 9h10a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 17h7' },
+    fog: { d: CLOUD + 'M5 18h14M8 21h8' },
+    storm: { d: CLOUD + 'M12.5 14l-3 4h4l-2 4' },
+    pin: { c: [[12, 10, 2.2]], d: 'M12 21s6-5.6 6-11a6 6 0 0 0-12 0c0 5.4 6 11 6 11z' }
+  };
+  function ico(name) {
+    var ns = 'http://www.w3.org/2000/svg', def = ICONS[name], s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ico'); s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.8'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+    if (!def) return s;
+    (def.c || []).forEach(function (c) { var e = document.createElementNS(ns, 'circle'); e.setAttribute('cx', c[0]); e.setAttribute('cy', c[1]); e.setAttribute('r', c[2]); s.appendChild(e); });
+    var p = document.createElementNS(ns, 'path'); p.setAttribute('d', def.d); s.appendChild(p);
+    return s;
+  }
+  function withIco(node, name) { node.insertBefore(ico(name), node.firstChild); node.classList.add('has-ico'); return node; }
+
   var $ = function (id) { return document.getElementById(id); };
   var db = null, entries = [], ready = false, query = '', listUrls = [], shotUrls = [], draft = null, deferredInstall = null, opening = false;
   var mem = { photos: {}, thumbs: {} };
-  var PAGE = 20, view = { rows: [], shown: 0, lastMonth: '', list: null, cards: [], holders: {}, gen: 0 };
+  var PAGE = 20, view = { rows: [], shown: 0, lastMonth: '', lastDay: '', list: null, cards: [], holders: {}, gen: 0 };
   var isStandalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 
   /* ---------- 날짜 표시 ---------- */
@@ -157,8 +181,8 @@
     var body = el('div'); body.style.minWidth = '0';
     var meta = el('div', 'meta'); meta.appendChild(el('span', null, fTime.format(d)));
     var w = WMAP[e.weather], hasT = e.temp !== '' && e.temp != null;
-    if (w || hasT) meta.appendChild(setHl(el('span'), (w ? w[1] + ' ' + w[2] : '') + (hasT ? (w ? ' ' : '') + e.temp + '°C' : ''), q));
-    if (e.place) meta.appendChild(setHl(el('span'), '📍 ' + e.place, q));
+    if (w || hasT) { var ws = setHl(el('span'), (w ? w[2] : '') + (hasT ? (w ? ' ' : '') + e.temp + '°C' : ''), q); meta.appendChild(w ? withIco(ws, w[0]) : ws); }
+    if (e.place) meta.appendChild(withIco(setHl(el('span'), e.place, q), 'pin'));
     body.appendChild(meta);
     if (e.text) {
       var qm = e.text.match(/^(Q\. [^\n]*)\n+([\s\S]*)$/), ans = qm ? qm[2].trim() : '';
@@ -199,7 +223,9 @@
         root.appendChild(el('div', 'month', m));
         view.list = el('div', 'list'); root.appendChild(view.list); view.lastMonth = m;
       }
-      var card = buildCard(e, q); view.list.appendChild(card); view.cards.push(card);
+      var card = buildCard(e, q), dk = new Date(e.at).toDateString();
+      if (view.lastDay === dk) card.classList.add('rep');
+      view.lastDay = dk; view.list.appendChild(card); view.cards.push(card);
     });
     view.shown = end;
     loadThumbsFor(batch, view.gen);
@@ -220,7 +246,7 @@
   function rebuild(keep) {
     var prevShown = view.shown, prevY = window.scrollY, q = query.trim(), root = $('listRoot');
     view.gen++; revokeAll(listUrls); root.textContent = '';
-    view.shown = 0; view.lastMonth = ''; view.list = null; view.cards = []; view.holders = {};
+    view.shown = 0; view.lastMonth = ''; view.lastDay = ''; view.list = null; view.cards = []; view.holders = {};
     var all = entries.slice().sort(function (a, b) { return (b.at - a.at) || ((b.updated || 0) - (a.updated || 0)); }), ql = q.toLowerCase();
     view.rows = !q ? all : all.filter(function (e) {
       var w = WMAP[e.weather] ? WMAP[e.weather][2] : '';
@@ -324,10 +350,11 @@
     if (!draft) return;
     var t = new Date($('when').value || draft.at); if (isNaN(t)) t = new Date(draft.at);
     $('ctxWhen').textContent = fCtx.format(t);
-    var w = WMAP[draft.weather], tp = $('temp').value.trim(), pl = $('place').value.trim(), parts = [];
-    if (w) parts.push(w[1] + ' ' + w[2]); if (tp !== '') parts.push(tp + '°C'); if (pl) parts.push(pl);
-    var busy = $('wxStatus').textContent.indexOf('불러오는 중') === 0;
-    $('ctxSub').textContent = parts.length ? parts.join(' · ') : (busy ? '날씨와 장소 불러오는 중…' : '날씨·장소를 아직 안 넣었어요');
+    var w = WMAP[draft.weather], tp = $('temp').value.trim(), pl = $('place').value.trim(), sub = $('ctxSub'), n = 0;
+    sub.textContent = '';
+    if (w || tp !== '') { var ws = el('span', null, (w ? w[2] : '') + (tp !== '' ? (w ? ' ' : '') + tp + '°C' : '')); sub.appendChild(w ? withIco(ws, w[0]) : ws); n++; }
+    if (pl) { sub.appendChild(withIco(el('span', null, pl), 'pin')); n++; }
+    if (!n) sub.appendChild(el('span', null, $('wxStatus').textContent.indexOf('불러오는 중') === 0 ? '날씨와 장소 불러오는 중…' : '날씨·장소를 아직 안 넣었어요'));
   }
   function setCtx(open) {
     $('ctxPanel').hidden = !open; $('ctxBtn').setAttribute('aria-expanded', open ? 'true' : 'false'); $('ctxAct').textContent = open ? '접기' : '고치기';
@@ -339,7 +366,7 @@
     WEATHER.forEach(function (w) {
       var b = el('button', 'chip'); b.type = 'button';
       b.setAttribute('aria-pressed', draft.weather === w[0] ? 'true' : 'false');
-      b.appendChild(el('i', null, w[1])); b.appendChild(document.createTextNode(w[2]));
+      var ci = el('i'); ci.appendChild(ico(w[0])); b.appendChild(ci); b.appendChild(document.createTextNode(w[2]));
       b.disabled = draft.mode !== 'edit';
       b.addEventListener('click', function () { if (draft.mode !== 'edit') return; draft.weather = draft.weather === w[0] ? '' : w[0]; draft.dirty = true; renderChips(); });
       box.appendChild(b);
@@ -768,9 +795,9 @@
     r.appendChild(el('h2', 'r-date', fLong.format(d)));
     var hq = query.trim();
     var meta = el('p', 'r-meta'); meta.appendChild(el('span', 'm', fTime.format(d)));
-    var w = WMAP[o.weather], wt = (w ? w[1] + ' ' + w[2] : '') + (o.temp !== '' ? (w ? ' ' : '') + o.temp + '°C' : '');
-    if (wt) meta.appendChild(setHl(el('span', 'm'), wt, hq));
-    if (o.place) meta.appendChild(setHl(el('span', 'm'), '📍 ' + o.place, hq));
+    var w = WMAP[o.weather], wt = (w ? w[2] : '') + (o.temp !== '' ? (w ? ' ' : '') + o.temp + '°C' : '');
+    if (wt) { var rs = setHl(el('span', 'm'), wt, hq); meta.appendChild(w ? withIco(rs, w[0]) : rs); }
+    if (o.place) meta.appendChild(withIco(setHl(el('span', 'm'), o.place, hq), 'pin'));
     r.appendChild(meta);
     if (o.text) r.appendChild(setHl(el('div', 'r-text'), o.text, hq));
     var n = o.photos.length;
@@ -967,7 +994,7 @@
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 15 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 16 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}
     status(entries.length + '개의 일기가 있어요.' + (last ? ' 마지막 백업: ' + new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric' }).format(new Date(Number(last))) : ' 아직 백업한 적이 없어요.'));
