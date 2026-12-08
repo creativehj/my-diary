@@ -548,9 +548,22 @@
     applyMode();
     $('wxStatus').textContent = '';
     $('editor').hidden = false; $('editor').scrollTop = 0; document.body.style.overflow = 'hidden';
-    autosize();
+    autosize(); updateScrollable(); setTimeout(updateScrollable, 100);
     if (!e) { loadHere(true); try { $('text').focus({ preventScroll: true }); } catch (x) {} }
   }
+  /* 내용이 화면보다 짧으면 스크롤 자체를 꺼서, 아이폰에서 끝없이 출렁이는 느낌이 없게 합니다. 입력칸을 쓰는 중에는 키보드에 가려지지 않도록 항상 켭니다. */
+  function updateScrollable() {
+    var ed = $('editor'); if (ed.hidden) return;
+    var a = document.activeElement, typing = !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && ed.contains(a));
+    ed.style.overflowY = (typing || ed.scrollHeight > ed.clientHeight + 1) ? 'auto' : 'hidden';
+  }
+  (function () {
+    var ed = $('editor');
+    if (window.ResizeObserver) { var ro = new ResizeObserver(updateScrollable); ro.observe(ed); ro.observe(ed.firstElementChild || ed); }
+    window.addEventListener('resize', updateScrollable);
+    ed.addEventListener('focusin', updateScrollable); ed.addEventListener('focusout', function () { setTimeout(updateScrollable, 50); });
+    ed.addEventListener('input', updateScrollable); ed.addEventListener('click', function () { setTimeout(updateScrollable, 0); });
+  })();
   function closeEditor() {
     resetConfirms(); revokeAll(shotUrls); revokeAll(readUrls); closeLightbox();
     $('editor').hidden = true; document.body.style.overflow = ''; draft = null;
@@ -994,7 +1007,7 @@
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 16 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 17 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}
     status(entries.length + '개의 일기가 있어요.' + (last ? ' 마지막 백업: ' + new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric' }).format(new Date(Number(last))) : ' 아직 백업한 적이 없어요.'));
