@@ -898,7 +898,6 @@
     if (older >= 1) deck.appendChild(el('div', 'dback b1'));
     var card = el('div', 'dcard');
     var top = el('div', 'd-top'); top.appendChild(el('h2', 'r-date', fLong.format(d)));
-    if (idx > -1 && total > 1) top.appendChild(el('span', 'd-count', (idx + 1) + ' / ' + total));
     card.appendChild(top);
     var meta = el('p', 'r-meta'); meta.appendChild(el('span', 'm', fTime.format(d)));
     var w = WMAP[o.weather], wt = (w ? w[2] : '') + (o.temp !== '' ? (w ? ' ' : '') + o.temp + '°C' : '');
@@ -1142,7 +1141,7 @@
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 33 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 34 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
     $('titleIn').value = getTitle(); $('titleMsg').textContent = ''; syncTitleUi(); $('sheetWrap').firstElementChild && ($('sheetWrap').firstElementChild.scrollTop = 0);
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}

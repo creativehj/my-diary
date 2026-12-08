@@ -34,17 +34,18 @@ input[type="datetime-local"].input { -webkit-appearance: none; appearance: none;
   --bg: #E8E0EF; --surface: #F7F1FA; --fg: #24182A; --muted: #726579;
   --line: #CFC6D5; --accent: #783DDE; --accent-fg: #FFFFFF; --chip: #E9DDF7;
   --lime: #B9EA4C; --lime-fg: #24182A; --danger: #B3365A;
+  --paper: #FFFFFF; --paper2: #F2F1F4; --paper3: #E7E5EA;
   --font-body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
   --font-display: 'Hahmlet Variable', var(--font-body);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #100C13; --surface: #1D1622; --fg: #F4EEF4; --muted: #AA9EAA; --line: #343037; --accent: #A56BFF; --accent-fg: #100C13; --chip: #332445; --lime: #C8F45A; --lime-fg: #14110F; --danger: #FF7A9C;
+    --bg: #100C13; --surface: #1D1622; --fg: #F4EEF4; --muted: #AA9EAA; --line: #343037; --accent: #A56BFF; --accent-fg: #100C13; --chip: #332445; --lime: #C8F45A; --lime-fg: #14110F; --danger: #FF7A9C; --paper: #262429; --paper2: #201E24; --paper3: #1A181D;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #100C13; --surface: #1D1622; --fg: #F4EEF4; --muted: #AA9EAA; --line: #343037; --accent: #A56BFF; --accent-fg: #100C13; --chip: #332445; --lime: #C8F45A; --lime-fg: #14110F; --danger: #FF7A9C;
+  --bg: #100C13; --surface: #1D1622; --fg: #F4EEF4; --muted: #AA9EAA; --line: #343037; --accent: #A56BFF; --accent-fg: #100C13; --chip: #332445; --lime: #C8F45A; --lime-fg: #14110F; --danger: #FF7A9C; --paper: #262429; --paper2: #201E24; --paper3: #1A181D;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -192,18 +193,17 @@ textarea.input { min-height: 240px; resize: none; padding: 14px; font: 400 17px/
 
 /* 읽기 화면 */
 .deck { position: relative; margin: 26px 0 8px; touch-action: pan-y; }
-.dcard { position: relative; z-index: 3; min-height: 62vh; padding: 22px 20px 28px; border-radius: 26px; background: var(--surface); box-shadow: 0 -2px 18px rgba(60, 24, 120, 0.12), 0 12px 28px rgba(60, 24, 120, 0.14); will-change: transform; }
-.dback { position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: 26px; box-shadow: 0 -2px 10px rgba(60, 24, 120, 0.1); }
-.dback.b1 { z-index: 2; left: 14px; right: 14px; top: -12px; background: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
-.dback.b2 { z-index: 1; left: 28px; right: 28px; top: -24px; background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.dcard { position: relative; z-index: 3; min-height: 62vh; padding: 22px 20px 28px; border-radius: 26px; background: var(--paper); box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.08), 0 12px 28px rgba(0, 0, 0, 0.12); will-change: transform; }
+.dback { position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: 26px; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08); }
+.dback.b1 { z-index: 2; left: 14px; right: 14px; top: -12px; background: var(--paper2); }
+.dback.b2 { z-index: 1; left: 28px; right: 28px; top: -24px; background: var(--paper3); }
 .dcard.settle { transition: transform .2s ease, opacity .2s ease; }
 .dcard.enter-l { animation: dEnterL .26s ease-out; } .dcard.enter-r { animation: dEnterR .26s ease-out; }
 @keyframes dEnterL { from { transform: translateX(60px) rotate(3deg); opacity: 0; } }
 @keyframes dEnterR { from { transform: translateX(-60px) rotate(-3deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .dcard.enter-l, .dcard.enter-r { animation: none; } }
 .d-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.d-top .r-date { margin: 0 0 6px; word-break: keep-all; }
-.d-count { flex: none; margin-top: 4px; padding: 4px 11px; border-radius: 999px; background: var(--lime); color: var(--lime-fg); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.d-top .r-date { margin: 0 0 6px; font-size: 22px; white-space: nowrap; }
 .reader { padding-bottom: 24px; }
 .r-date { margin: 8px 0 6px; font: 700 26px/1.35 var(--font-display); text-wrap: balance; }
 .r-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
