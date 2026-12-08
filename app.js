@@ -356,7 +356,7 @@
     function closeWrap(id) { var b = $(closers[id]); if (b) b.click(); else $(id).hidden = true; }
     Object.keys(closers).forEach(function (id) {
       var wrap = $(id), sheet = wrap.querySelector('.sheet'), x = sheet.querySelector('.sheet-x');
-      x.addEventListener('click', function () { closeWrap(id); });
+      if (x) x.addEventListener('click', function () { closeWrap(id); });
       var sy = 0, sx = 0, t0 = 0, dy = 0, mode = 0; // mode 0 대기, 1 끌기, -1 무시
       function inner(el) { while (el && el !== sheet) { if (el.scrollHeight > el.clientHeight + 1 && el.scrollTop > 0 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return true; el = el.parentNode; } return false; }
       sheet.addEventListener('touchstart', function (e) {
@@ -1092,7 +1092,7 @@
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 29 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 30 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
     $('titleIn').value = getTitle(); $('titleMsg').textContent = ''; syncTitleUi(); $('sheetWrap').firstElementChild && ($('sheetWrap').firstElementChild.scrollTop = 0);
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}
