@@ -160,6 +160,8 @@ textarea.input { min-height: 240px; resize: none; padding: 14px; font: 400 17px/
 .card.rep .day span { visibility: hidden; }
 .excerpt, .r-text, .qline, #text { text-wrap: pretty; }
 #text { word-break: keep-all; overflow-wrap: break-word; line-break: strict; }
+.top h1.long { font-size: 24px; }
+.ttl-box { margin: 10px 0 14px; }
 .hint { min-height: 1.4em; margin: 10px 0 0; font-size: 14px; color: var(--danger); }
 .danger { margin-top: 28px; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: none; color: var(--danger); }
 
@@ -235,7 +237,7 @@ textarea.input { min-height: 240px; resize: none; padding: 14px; font: 400 17px/
   <header class="top" id="header">
     <div class="top-row">
       <div>
-        <h1>내 일기장</h1>
+        <h1 id="appTitle">내 일기장</h1>
         <p class="today" id="today"></p>
       </div>
       <div class="top-actions">
@@ -350,6 +352,11 @@ textarea.input { min-height: 240px; resize: none; padding: 14px; font: 400 17px/
 <div class="sheet-wrap" id="sheetWrap" hidden>
   <div class="sheet" role="dialog" aria-label="백업">
     <h2>설정</h2>
+    <div class="bk-pw ttl-box">
+      <label class="label" for="titleIn">일기장 이름</label>
+      <input id="titleIn" type="text" maxlength="10" placeholder="내 일기장" autocomplete="off" enterkeyhint="done">
+      <p class="bk-note"><span id="titleCnt">0</span>/10 · 비우면 “내 일기장”으로 돌아가요. 백업에도 함께 저장돼요.</p>
+    </div>
     <p>화면 색상을 고를 수 있어요.</p>
     <div class="seg" id="themeSeg" role="group" aria-label="화면 모드">
       <button type="button" data-mode="auto">자동</button>

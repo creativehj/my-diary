@@ -344,6 +344,13 @@
   $('calWrap').addEventListener('click', function (e) { if (e.target === $('calWrap')) $('calWrap').hidden = true; });
 
   /* ---------- 쓰기 화면 ---------- */
+  /* 일기장 이름: 비우면 기본 이름 */
+  var TITLE_KEY = 'diary-title', DEFAULT_TITLE = '내 일기장';
+  function getTitle() { try { return (localStorage.getItem(TITLE_KEY) || '').trim(); } catch (e) { return ''; } }
+  function setTitle(t) { t = (t || '').trim().slice(0, 10); try { if (t) localStorage.setItem(TITLE_KEY, t); else localStorage.removeItem(TITLE_KEY); } catch (e) {} applyTitle(); return t; }
+  function applyTitle() { var t = getTitle(); $('appTitle').textContent = t || DEFAULT_TITLE; $('appTitle').classList.toggle('long', t.length > 6); document.title = t || DEFAULT_TITLE; }
+  applyTitle();
+  $('titleIn').addEventListener('input', function () { var v = $('titleIn').value; $('titleCnt').textContent = String(v.trim().length); setTitle(v); });
   /* 날짜·날씨·기온·장소는 한 줄 요약으로 접어 두고, 누를 때만 펼칩니다. */
   var fCtx = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' });
   function refreshCtx() {
@@ -703,7 +710,7 @@
       chunks.forEach(function (c) { per[c.year] = (per[c.year] || 0) + 1; });
       var made = chunks.map(function (c) {
         seen[c.year] = (seen[c.year] || 0) + 1;
-        var head = new Blob(['{"app":"my-diary","version":2,"exportedAt":' + exportedAt + ',"entries":[']), tail = new Blob([']}']);
+        var head = new Blob(['{"app":"my-diary","version":2,"exportedAt":' + exportedAt + (getTitle() ? ',"title":' + JSON.stringify(getTitle()) : '') + ',"entries":[']), tail = new Blob([']}']);
         var base = '내-일기장-' + c.year + (per[c.year] > 1 ? '-' + seen[c.year] : ''), plain = new Blob([head].concat(c.parts, [tail]), { type: 'application/json' });
         if (!pw) return Promise.resolve({ name: base + '.json', blob: plain, count: c.count });
         status('암호화하는 중…');
@@ -776,6 +783,7 @@
         }).then(function (s) {
           var data = JSON.parse(s);
           if (!data || !Array.isArray(data.entries)) throw new Error('format');
+          if (typeof data.title === 'string' && data.title.trim() && !getTitle()) { setTitle(data.title); stats.titleSet = data.title.trim().slice(0, 10); }
           var c2 = Promise.resolve();
           data.entries.forEach(function (r) { c2 = c2.then(function () { return importOne(r, stats); }); });
           return c2;
@@ -786,6 +794,7 @@
       rebuild(true);
       var msg = '새 일기 ' + stats.added + '개, 갱신 ' + stats.updated + '개, 건너뜀 ' + stats.skipped + '개 (이미 있거나 더 오래된 일기)';
       if (stats.bad) msg += '. 읽지 못한 항목 ' + stats.bad + '개가 있어요. 이 앱에서 저장한 백업 파일인지 확인해 주세요.';
+      if (stats.titleSet) msg += '. 일기장 이름을 “' + stats.titleSet + '”(으)로 가져왔어요';
       if (stats.needPw) msg += '. 암호화된 파일이 있어요. 위 비밀번호 칸에 입력하고 다시 불러오세요.';
       if (stats.wrongPw) msg += '. 비밀번호가 맞지 않는 파일이 있어요.';
       status(msg);
@@ -1027,8 +1036,9 @@
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 20 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 21 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
+    $('titleIn').value = getTitle(); $('titleCnt').textContent = String(getTitle().length);
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}
     status(entries.length + '개의 일기가 있어요.' + (last ? ' 마지막 백업: ' + new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric' }).format(new Date(Number(last))) : ' 아직 백업한 적이 없어요.'));
     $('installBtn').hidden = !deferredInstall || isStandalone;
