@@ -548,7 +548,7 @@
     applyMode();
     $('wxStatus').textContent = '';
     $('editor').hidden = false; $('editor').scrollTop = 0; document.body.style.overflow = 'hidden';
-    autosize(); updateScrollable(); setTimeout(updateScrollable, 100);
+    syncLock(); autosize(); updateScrollable(); setTimeout(updateScrollable, 100);
     if (!e) { loadHere(true); try { $('text').focus({ preventScroll: true }); } catch (x) {} }
   }
   /* 내용이 화면보다 짧으면 스크롤 자체를 꺼서, 아이폰에서 끝없이 출렁이는 느낌이 없게 합니다. 입력칸을 쓰는 중에는 키보드에 가려지지 않도록 항상 켭니다. */
@@ -564,9 +564,29 @@
     ed.addEventListener('focusin', updateScrollable); ed.addEventListener('focusout', function () { setTimeout(updateScrollable, 50); });
     ed.addEventListener('input', updateScrollable); ed.addEventListener('click', function () { setTimeout(updateScrollable, 0); });
   })();
+  /* 팝업(일기 화면·설정·달력·사진 보기)이 떠 있는 동안 뒤의 목록이 같이 움직이지 않게 고정합니다. 닫으면 보던 자리로 돌려놓습니다. */
+  var locked = false, lockY = 0;
+  function syncLock() {
+    var any = ['editor', 'sheetWrap', 'calWrap', 'topicWrap', 'lightbox'].some(function (id) { var o = $(id); return o && !o.hidden; });
+    var b = document.body;
+    if (any && !locked) {
+      lockY = window.scrollY || 0; locked = true;
+      b.style.position = 'fixed'; b.style.width = '100%'; b.style.top = 'calc(env(safe-area-inset-top, 0px) - ' + lockY + 'px)';
+    } else if (!any && locked) {
+      locked = false; b.style.position = ''; b.style.width = ''; b.style.top = ''; window.scrollTo(0, lockY);
+    }
+  }
+  (function () {
+    var mo = new MutationObserver(syncLock);
+    ['editor', 'sheetWrap', 'calWrap', 'topicWrap', 'lightbox'].forEach(function (id) { var o = $(id); if (o) mo.observe(o, { attributes: true, attributeFilter: ['hidden'] }); });
+    /* 짧아서 스크롤이 꺼진 일기 화면은 손가락 움직임이 뒤로 새지 않게 막습니다. */
+    $('editor').addEventListener('touchmove', function (e) {
+      if ($('editor').style.overflowY === 'hidden' && !(e.target.closest && e.target.closest('#lightbox'))) e.preventDefault();
+    }, { passive: false });
+  })();
   function closeEditor() {
     resetConfirms(); revokeAll(shotUrls); revokeAll(readUrls); closeLightbox();
-    $('editor').hidden = true; document.body.style.overflow = ''; draft = null;
+    $('editor').hidden = true; document.body.style.overflow = ''; draft = null; syncLock();
   }
 
   /* 사진: 긴 변 1600px, JPEG 로 줄여서 저장 */
@@ -1007,7 +1027,7 @@
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 17 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 18 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}
     status(entries.length + '개의 일기가 있어요.' + (last ? ' 마지막 백업: ' + new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric' }).format(new Date(Number(last))) : ' 아직 백업한 적이 없어요.'));
