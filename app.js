@@ -350,7 +350,17 @@
   function setTitle(t) { t = (t || '').trim().slice(0, 10); try { if (t) localStorage.setItem(TITLE_KEY, t); else localStorage.removeItem(TITLE_KEY); } catch (e) {} applyTitle(); return t; }
   function applyTitle() { var t = getTitle(); $('appTitle').textContent = t || DEFAULT_TITLE; $('appTitle').classList.toggle('long', t.length > 6); document.title = t || DEFAULT_TITLE; }
   applyTitle();
-  $('titleIn').addEventListener('input', function () { var v = $('titleIn').value; $('titleCnt').textContent = String(v.trim().length); setTitle(v); });
+  function titleDirty() { return $('titleIn').value.trim() !== getTitle(); }
+  function syncTitleUi() { $('titleCnt').textContent = String($('titleIn').value.trim().length); $('titleSave').disabled = !titleDirty(); }
+  $('titleIn').addEventListener('input', function () { $('titleMsg').textContent = ''; syncTitleUi(); });
+  function saveTitleNow() {
+    if (!titleDirty()) return;
+    var t = setTitle($('titleIn').value); $('titleIn').value = t; syncTitleUi();
+    $('titleMsg').textContent = t ? '“' + t + '”(으)로 바꿨어요' : '기본 이름으로 돌아갔어요';
+    try { $('titleIn').blur(); } catch (e) {}
+  }
+  $('titleSave').addEventListener('click', saveTitleNow);
+  $('titleIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveTitleNow(); } });
   /* 날짜·날씨·기온·장소는 한 줄 요약으로 접어 두고, 누를 때만 펼칩니다. */
   var fCtx = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' });
   function refreshCtx() {
@@ -1036,9 +1046,9 @@
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 21 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 22 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
-    $('titleIn').value = getTitle(); $('titleCnt').textContent = String(getTitle().length);
+    $('titleIn').value = getTitle(); $('titleMsg').textContent = ''; syncTitleUi(); $('sheetWrap').firstElementChild && ($('sheetWrap').firstElementChild.scrollTop = 0);
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}
     status(entries.length + '개의 일기가 있어요.' + (last ? ' 마지막 백업: ' + new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric' }).format(new Date(Number(last))) : ' 아직 백업한 적이 없어요.'));
     $('installBtn').hidden = !deferredInstall || isStandalone;

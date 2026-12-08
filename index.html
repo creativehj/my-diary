@@ -161,6 +161,14 @@ textarea.input { min-height: 240px; resize: none; padding: 14px; font: 400 17px/
 .excerpt, .r-text, .qline, #text { text-wrap: pretty; }
 #text { word-break: keep-all; overflow-wrap: break-word; line-break: strict; }
 .top h1.long { font-size: 24px; }
+.sheet { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 12px); overflow-y: auto; overscroll-behavior: contain; }
+.sheet h3.first { margin-top: 14px; }
+.ttl-row { display: flex; gap: 8px; align-items: center; }
+.ttl-row input { flex: 1; min-width: 0; min-height: 44px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-size: 16px; }
+.ttl-row .primary { min-height: 44px; padding: 0 20px; }
+.ttl-row .primary:disabled { opacity: .45; }
+.ttl-note { margin: 6px 0 0; display: flex; gap: 10px; }
+#titleMsg { color: var(--accent); font-weight: 600; }
 .ttl-box { margin: 10px 0 14px; }
 .hint { min-height: 1.4em; margin: 10px 0 0; font-size: 14px; color: var(--danger); }
 .danger { margin-top: 28px; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: none; color: var(--danger); }
@@ -352,12 +360,14 @@ textarea.input { min-height: 240px; resize: none; padding: 14px; font: 400 17px/
 <div class="sheet-wrap" id="sheetWrap" hidden>
   <div class="sheet" role="dialog" aria-label="백업">
     <h2>설정</h2>
-    <div class="bk-pw ttl-box">
-      <label class="label" for="titleIn">일기장 이름</label>
-      <input id="titleIn" type="text" maxlength="10" placeholder="내 일기장" autocomplete="off" enterkeyhint="done">
-      <p class="bk-note"><span id="titleCnt">0</span>/10 · 비우면 “내 일기장”으로 돌아가요. 백업에도 함께 저장돼요.</p>
+    <h3 class="first">일기장 이름</h3>
+    <p>맨 위에 보이는 이름이에요. 비우면 “내 일기장”으로 돌아가요. 백업에도 같이 저장돼요.</p>
+    <div class="ttl-row">
+      <input id="titleIn" type="text" maxlength="10" placeholder="내 일기장" aria-label="일기장 이름" autocomplete="off" enterkeyhint="done">
+      <button class="primary" id="titleSave" type="button" disabled>저장</button>
     </div>
-    <p>화면 색상을 고를 수 있어요.</p>
+    <p class="bk-note ttl-note"><span id="titleCnt">0</span>/10자 <span id="titleMsg" role="status"></span></p>
+    <h3>화면 색상</h3>
     <div class="seg" id="themeSeg" role="group" aria-label="화면 모드">
       <button type="button" data-mode="auto">자동</button>
       <button type="button" data-mode="light">라이트</button>
