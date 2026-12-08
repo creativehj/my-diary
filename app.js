@@ -160,7 +160,13 @@
     if (w || hasT) meta.appendChild(setHl(el('span'), (w ? w[1] + ' ' + w[2] : '') + (hasT ? (w ? ' ' : '') + e.temp + '°C' : ''), q));
     if (e.place) meta.appendChild(setHl(el('span'), '📍 ' + e.place, q));
     body.appendChild(meta);
-    if (e.text) body.appendChild(setHl(el('p', 'excerpt'), snippet(e.text, q), q));
+    if (e.text) {
+      var qm = e.text.match(/^(Q\. [^\n]*)\n+([\s\S]*)$/), ans = qm ? qm[2].trim() : '';
+      if (qm && ans) {
+        body.appendChild(setHl(el('p', 'qline'), qm[1], q));
+        body.appendChild(setHl(el('p', 'excerpt'), snippet(ans, q), q));
+      } else body.appendChild(setHl(el('p', 'excerpt'), snippet(e.text, q), q));
+    }
     var n = e.photoCount || (e.photos ? e.photos.length : 0);
     if (n) { var th = el('div', 'thumbs'); body.appendChild(th); view.holders[e.id] = th; }
     card.appendChild(day); card.appendChild(body);
@@ -312,6 +318,22 @@
   $('calWrap').addEventListener('click', function (e) { if (e.target === $('calWrap')) $('calWrap').hidden = true; });
 
   /* ---------- 쓰기 화면 ---------- */
+  /* 날짜·날씨·기온·장소는 한 줄 요약으로 접어 두고, 누를 때만 펼칩니다. */
+  var fCtx = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  function refreshCtx() {
+    if (!draft) return;
+    var t = new Date($('when').value || draft.at); if (isNaN(t)) t = new Date(draft.at);
+    $('ctxWhen').textContent = fCtx.format(t);
+    var w = WMAP[draft.weather], tp = $('temp').value.trim(), pl = $('place').value.trim(), parts = [];
+    if (w) parts.push(w[1] + ' ' + w[2]); if (tp !== '') parts.push(tp + '°C'); if (pl) parts.push(pl);
+    var busy = $('wxStatus').textContent.indexOf('불러오는 중') === 0;
+    $('ctxSub').textContent = parts.length ? parts.join(' · ') : (busy ? '날씨와 장소 불러오는 중…' : '날씨·장소를 아직 안 넣었어요');
+  }
+  function setCtx(open) {
+    $('ctxPanel').hidden = !open; $('ctxBtn').setAttribute('aria-expanded', open ? 'true' : 'false'); $('ctxAct').textContent = open ? '접기' : '고치기';
+  }
+  $('ctxBtn').addEventListener('click', function () { setCtx($('ctxPanel').hidden); });
+  ['when', 'temp', 'place'].forEach(function (id) { $(id).addEventListener('input', refreshCtx); $(id).addEventListener('change', refreshCtx); });
   function renderChips() {
     var box = $('chips'); box.textContent = '';
     WEATHER.forEach(function (w) {
@@ -322,7 +344,7 @@
       b.addEventListener('click', function () { if (draft.mode !== 'edit') return; draft.weather = draft.weather === w[0] ? '' : w[0]; draft.dirty = true; renderChips(); });
       box.appendChild(b);
     });
-    updateSave();
+    updateSave(); refreshCtx();
   }
   function renderShots() {
     revokeAll(shotUrls);
@@ -495,7 +517,7 @@
     $('hint').textContent = '';
     draft.mode = e ? 'view' : 'edit';
     draft.orig = e ? { at: e.at, weather: e.weather || '', temp: e.temp == null ? '' : String(e.temp), place: e.place || '', text: e.text || '', photos: blobs.slice() } : null;
-    resetTopic(); $('fTopic').hidden = !!e;
+    resetTopic(); $('fTopic').hidden = !!e; setCtx(false);
     applyMode();
     $('wxStatus').textContent = '';
     $('editor').hidden = false; $('editor').scrollTop = 0; document.body.style.overflow = 'hidden';
@@ -844,8 +866,8 @@
   }
   function loadHere(auto, force) {
     var st = $('wxStatus'), mine = draft;
-    if (navigator.onLine === false) { st.textContent = auto ? '' : '인터넷에 연결되어 있지 않아요.'; return; }
-    st.textContent = '날씨와 장소 불러오는 중…';
+    if (navigator.onLine === false) { st.textContent = auto ? '' : '인터넷에 연결되어 있지 않아요.'; refreshCtx(); return; }
+    st.textContent = '날씨와 장소 불러오는 중…'; refreshCtx();
     getPos(force).then(function (pos) {
       return Promise.all([fetchWeather(pos).catch(function () { return null; }), fetchPlace(pos).catch(function () { return null; })]).then(function (r) {
         if (draft !== mine) return;
@@ -854,11 +876,11 @@
         if (pl && (!auto || $('place').value === '')) { $('place').value = pl; did.push('장소'); }
         if (did.length && !auto) draft.dirty = true;
         renderChips();
-        st.textContent = did.length ? '현재 위치의 ' + did.join('·') + '를 넣었어요.' : (auto ? '' : '날씨와 장소를 불러오지 못했어요. 직접 입력해 주세요.');
+        st.textContent = did.length ? '현재 위치의 ' + did.join('·') + '를 넣었어요.' : (auto ? '' : '날씨와 장소를 불러오지 못했어요. 직접 입력해 주세요.'); refreshCtx();
       });
     }).catch(function (err) {
       if (draft !== mine) return;
-      st.textContent = auto ? '' : (err && err.code === 1 ? '위치 권한이 꺼져 있어요. 아이폰 설정에서 허용해 주세요.' : '위치를 가져오지 못했어요.');
+      st.textContent = auto ? '' : (err && err.code === 1 ? '위치 권한이 꺼져 있어요. 아이폰 설정에서 허용해 주세요.' : '위치를 가져오지 못했어요.'); refreshCtx();
     });
   }
   $('wxBtn').addEventListener('click', function () { if (draft) loadHere(false, true); });
@@ -945,7 +967,7 @@
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 14 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 15 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}
     status(entries.length + '개의 일기가 있어요.' + (last ? ' 마지막 백업: ' + new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric' }).format(new Date(Number(last))) : ' 아직 백업한 적이 없어요.'));
