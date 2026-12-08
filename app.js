@@ -896,14 +896,11 @@
     var older = idx > -1 ? total - 1 - idx : 0;
     if (older >= 2) deck.appendChild(el('div', 'dback b2'));
     if (older >= 1) deck.appendChild(el('div', 'dback b1'));
-    var card = el('div', 'dcard'); card.setAttribute('aria-label', fLong.format(d));
-    var top = el('div', 'd-top'), left = el('div');
-    left.appendChild(el('div', 'd-day', String(d.getDate())));
-    left.appendChild(el('div', 'd-ym', fMonth.format(d) + ' · ' + new Intl.DateTimeFormat('ko-KR', { weekday: 'long' }).format(d)));
-    top.appendChild(left);
+    var card = el('div', 'dcard');
+    var top = el('div', 'd-top'); top.appendChild(el('h2', 'r-date', fLong.format(d)));
     if (idx > -1 && total > 1) top.appendChild(el('span', 'd-count', (idx + 1) + ' / ' + total));
     card.appendChild(top);
-    var meta = el('div', 'd-meta'); meta.appendChild(el('span', 'm', fTime.format(d)));
+    var meta = el('p', 'r-meta'); meta.appendChild(el('span', 'm', fTime.format(d)));
     var w = WMAP[o.weather], wt = (w ? w[2] : '') + (o.temp !== '' ? (w ? ' ' : '') + o.temp + '°C' : '');
     if (wt) { var rs = setHl(el('span', 'm'), wt, hq); meta.appendChild(w ? withIco(rs, w[0]) : rs); }
     if (o.place) meta.appendChild(withIco(setHl(el('span', 'm'), o.place, hq), 'pin'));
@@ -911,7 +908,7 @@
     deck.appendChild(card);
     if (navDir) { card.classList.add(navDir > 0 ? 'enter-l' : 'enter-r'); navDir = 0; }
     attachDeckSwipe(deck, card, idx);
-    return deck;
+    return { deck: deck, card: card };
   }
   function attachDeckSwipe(deck, card, idx) {
     if (idx < 0) return;
@@ -949,8 +946,8 @@
     var o = draft.orig, r = $('reader'), d = new Date(o.at);
     revokeAll(readUrls); r.textContent = '';
     var hq = query.trim();
-    r.appendChild(buildDeck(o, d, hq));
-    if (o.text) r.appendChild(setHl(el('div', 'r-text'), o.text, hq));
+    var dk = buildDeck(o, d, hq); r.appendChild(dk.deck); var host = dk.card;
+    if (o.text) host.appendChild(setHl(el('div', 'r-text'), o.text, hq));
     var n = o.photos.length;
     if (n) {
       var g = el('div', 'r-photos');
@@ -967,7 +964,7 @@
         btn.addEventListener('click', function () { openLightbox(i); });
         g.appendChild(btn);
       });
-      r.appendChild(g);
+      host.appendChild(g);
     }
   }
   function openLightbox(i) {
@@ -1145,7 +1142,7 @@
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 31 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 33 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
     $('titleIn').value = getTitle(); $('titleMsg').textContent = ''; syncTitleUi(); $('sheetWrap').firstElementChild && ($('sheetWrap').firstElementChild.scrollTop = 0);
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}
