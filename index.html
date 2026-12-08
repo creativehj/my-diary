@@ -15,6 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/hahmlet/index.css">
 <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 :root { color-scheme: light; }
@@ -34,7 +35,7 @@ input[type="datetime-local"].input { -webkit-appearance: none; appearance: none;
   --line: #CFC6D5; --accent: #783DDE; --accent-fg: #FFFFFF; --chip: #E9DDF7;
   --lime: #B9EA4C; --lime-fg: #24182A; --danger: #B3365A;
   --font-body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
-  --font-display: var(--font-body);
+  --font-display: 'Hahmlet Variable', var(--font-body);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -86,7 +87,7 @@ mark { background: var(--lime); color: var(--lime-fg); border-radius: 3px; paddi
 .day b { display: block; font: 700 28px/1 var(--font-display); font-variant-numeric: tabular-nums; }
 .day span { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.excerpt { margin: 4px 0 0; font: 400 16px/1.7 var(--font-display); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word; word-break: keep-all; line-break: strict; }
+.excerpt { margin: 4px 0 0; font: 400 16px/1.7 var(--font-body); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word; word-break: keep-all; line-break: strict; }
 .thumbs { display: flex; gap: 6px; margin-top: 10px; min-height: 56px; }
 .thumbs img, .thumbs .more { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: var(--chip); }
 .thumbs .more { display: grid; place-items: center; font-size: 13px; color: var(--muted); }
@@ -116,7 +117,7 @@ mark { background: var(--lime); color: var(--lime-fg); border-radius: 3px; paddi
 .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--chip); color: var(--fg); font-weight: 600; }
 .temp { display: flex; align-items: center; gap: 8px; }
 .temp .input { width: 110px; }
-textarea.input { min-height: 240px; resize: none; padding: 14px; font: 400 17px/1.85 var(--font-display); }
+textarea.input { min-height: 240px; resize: none; padding: 14px; font: 400 17px/1.85 var(--font-body); }
 .photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
 .btn svg { width: 18px; height: 18px; }
@@ -177,7 +178,7 @@ textarea.input { min-height: 240px; resize: none; padding: 14px; font: 400 17px/
 .r-date { margin: 8px 0 6px; font: 700 26px/1.35 var(--font-display); text-wrap: balance; }
 .r-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .r-meta .m + .m::before { content: "·"; margin-right: 8px; }
-.r-text { margin: 22px 0 0; font: 400 18px/1.9 var(--font-display); white-space: pre-wrap; overflow-wrap: break-word; word-break: keep-all; line-break: strict; }
+.r-text { margin: 22px 0 0; font: 400 18px/1.9 var(--font-body); white-space: pre-wrap; overflow-wrap: break-word; word-break: keep-all; line-break: strict; }
 .r-photos { margin-top: 26px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .r-photos button { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--chip); }
 .r-photos img { display: block; width: 100%; height: 100%; object-fit: cover; }
