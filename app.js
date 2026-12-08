@@ -350,6 +350,40 @@
   function setTitle(t) { t = (t || '').trim().slice(0, 10); try { if (t) localStorage.setItem(TITLE_KEY, t); else localStorage.removeItem(TITLE_KEY); } catch (e) {} applyTitle(); return t; }
   function applyTitle() { var t = getTitle(); $('appTitle').textContent = t || DEFAULT_TITLE; $('appTitle').classList.toggle('long', t.length > 6); document.title = t || DEFAULT_TITLE; }
   applyTitle();
+  /* 모든 시트: 아래로 끌어내려 닫기 + 오른쪽 위 X */
+  (function () {
+    var closers = { sheetWrap: 'sheetClose', calWrap: 'calClose', topicWrap: 'topicListClose' };
+    function closeWrap(id) { var b = $(closers[id]); if (b) b.click(); else $(id).hidden = true; }
+    Object.keys(closers).forEach(function (id) {
+      var wrap = $(id), sheet = wrap.querySelector('.sheet'), x = sheet.querySelector('.sheet-x');
+      x.addEventListener('click', function () { closeWrap(id); });
+      var sy = 0, sx = 0, t0 = 0, dy = 0, mode = 0; // mode 0 대기, 1 끌기, -1 무시
+      function inner(el) { while (el && el !== sheet) { if (el.scrollHeight > el.clientHeight + 1 && el.scrollTop > 0 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return true; el = el.parentNode; } return false; }
+      sheet.addEventListener('touchstart', function (e) {
+        mode = 0; dy = 0;
+        if (e.touches.length !== 1 || sheet.scrollTop > 0 || inner(e.target)) { mode = -1; return; }
+        sy = e.touches[0].clientY; sx = e.touches[0].clientX; t0 = Date.now();
+        sheet.classList.remove('settling');
+      }, { passive: true });
+      sheet.addEventListener('touchmove', function (e) {
+        if (mode === -1 || !e.touches.length) return;
+        var d = e.touches[0].clientY - sy, h = Math.abs(e.touches[0].clientX - sx);
+        if (mode === 0) { if (d > 8 && d > h) { mode = 1; sheet.classList.add('dragging'); } else if (h > 8 || d < -8) { mode = -1; return; } else return; }
+        e.preventDefault(); dy = Math.max(0, d); sheet.style.transform = 'translateY(' + dy + 'px)';
+      }, { passive: false });
+      function end() {
+        if (mode !== 1) { mode = 0; return; }
+        mode = 0; sheet.classList.remove('dragging');
+        var v = dy / Math.max(1, Date.now() - t0);
+        if (dy > 110 || (v > 0.6 && dy > 40)) {
+          sheet.classList.add('settling'); sheet.style.transform = 'translateY(' + sheet.offsetHeight + 'px)';
+          setTimeout(function () { closeWrap(id); sheet.classList.remove('settling'); sheet.style.transform = ''; }, 200);
+        } else { sheet.classList.add('settling'); sheet.style.transform = ''; setTimeout(function () { sheet.classList.remove('settling'); }, 240); }
+      }
+      sheet.addEventListener('touchend', end); sheet.addEventListener('touchcancel', end);
+    });
+  })();
+
   /* 두 손가락 확대 막기 (iOS는 viewport 설정을 무시하므로 제스처도 막는다) */
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
   document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
@@ -1058,7 +1092,7 @@
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 28 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 29 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
     $('titleIn').value = getTitle(); $('titleMsg').textContent = ''; syncTitleUi(); $('sheetWrap').firstElementChild && ($('sheetWrap').firstElementChild.scrollTop = 0);
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}
