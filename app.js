@@ -894,8 +894,16 @@
     var idx = deckIndex(), total = view.rows ? view.rows.length : 0;
     var deck = el('div', 'deck'); deck.id = 'deck';
     var older = idx > -1 ? total - 1 - idx : 0;
-    if (older >= 2) deck.appendChild(el('div', 'dback b2'));
-    if (older >= 1) deck.appendChild(el('div', 'dback b1'));
+    /* 뒤에 쌓인 카드는 일기마다 다른 모양으로, 같은 일기는 늘 같은 모양으로 (id 로 만든 값) */
+    var seed = 0, sid = String(draft ? draft.id : ''); for (var si = 0; si < sid.length; si++) seed = (seed * 31 + sid.charCodeAt(si)) >>> 0;
+    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    function back(cls, base) {
+      var b = el('div', 'dback ' + cls), rot = (rnd() * 3.2 - 1.6).toFixed(2), l = Math.round(4 + rnd() * 16), r = Math.round(4 + rnd() * 16), up = Math.round(base + rnd() * 6);
+      b.style.left = l + 'px'; b.style.right = r + 'px'; b.style.top = (-up) + 'px'; b.style.transform = 'rotate(' + rot + 'deg)';
+      return b;
+    }
+    if (older >= 2) deck.appendChild(back('b2', 20));
+    if (older >= 1) deck.appendChild(back('b1', 10));
     var card = el('div', 'dcard');
     var top = el('div', 'd-top'); top.appendChild(el('h2', 'r-date', fLong.format(d)));
     card.appendChild(top);
@@ -1141,7 +1149,7 @@
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 34 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 35 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
     $('titleIn').value = getTitle(); $('titleMsg').textContent = ''; syncTitleUi(); $('sheetWrap').firstElementChild && ($('sheetWrap').firstElementChild.scrollTop = 0);
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}
