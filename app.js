@@ -350,6 +350,10 @@
   function setTitle(t) { t = (t || '').trim().slice(0, 10); try { if (t) localStorage.setItem(TITLE_KEY, t); else localStorage.removeItem(TITLE_KEY); } catch (e) {} applyTitle(); return t; }
   function applyTitle() { var t = getTitle(); $('appTitle').textContent = t || DEFAULT_TITLE; $('appTitle').classList.toggle('long', t.length > 6); document.title = t || DEFAULT_TITLE; }
   applyTitle();
+  /* 두 손가락 확대 막기 (iOS는 viewport 설정을 무시하므로 제스처도 막는다) */
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
+  document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
   /* 검색줄이 위에 붙었을 때만 흐림 배경을 켠다 (맨 위에서는 그림자가 잘려 보이므로) */
   (function () {
     var bar = $('stickyBar'), ticking = false;
@@ -1054,7 +1058,7 @@
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 27 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 28 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
     $('titleIn').value = getTitle(); $('titleMsg').textContent = ''; syncTitleUi(); $('sheetWrap').firstElementChild && ($('sheetWrap').firstElementChild.scrollTop = 0);
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}
