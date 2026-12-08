@@ -350,6 +350,14 @@
   function setTitle(t) { t = (t || '').trim().slice(0, 10); try { if (t) localStorage.setItem(TITLE_KEY, t); else localStorage.removeItem(TITLE_KEY); } catch (e) {} applyTitle(); return t; }
   function applyTitle() { var t = getTitle(); $('appTitle').textContent = t || DEFAULT_TITLE; $('appTitle').classList.toggle('long', t.length > 6); document.title = t || DEFAULT_TITLE; }
   applyTitle();
+  /* 검색줄이 위에 붙었을 때만 흐림 배경을 켠다 (맨 위에서는 그림자가 잘려 보이므로) */
+  (function () {
+    var bar = $('stickyBar'), ticking = false;
+    function upd() { ticking = false; var top = parseFloat(getComputedStyle(bar).top) || 0; bar.classList.toggle('stuck', bar.getBoundingClientRect().top <= top + 0.5 && window.scrollY > 4); }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+    window.addEventListener('resize', upd); upd();
+  })();
+
   function titleDirty() { return $('titleIn').value.trim() !== getTitle(); }
   function syncTitleUi() { $('titleCnt').textContent = String($('titleIn').value.trim().length); $('titleSave').disabled = !titleDirty(); }
   $('titleIn').addEventListener('input', function () { $('titleMsg').textContent = ''; syncTitleUi(); });
@@ -1046,7 +1054,7 @@
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 26 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 27 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
     $('titleIn').value = getTitle(); $('titleMsg').textContent = ''; syncTitleUi(); $('sheetWrap').firstElementChild && ($('sheetWrap').firstElementChild.scrollTop = 0);
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}
