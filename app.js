@@ -575,7 +575,7 @@
   (function () {
     var sx = 0, sy = 0, on = false;
     var ed = $('editor');
-    ed.addEventListener('touchstart', function (e) { on = !!draft && draft.mode === 'view' && $('lightbox').hidden && e.touches.length === 1; if (on) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+    ed.addEventListener('touchstart', function (e) { on = !!draft && draft.mode === 'view' && $('lightbox').hidden && e.touches.length === 1 && !(e.target.closest && e.target.closest('#deck')); if (on) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
     ed.addEventListener('touchend', function (e) {
       if (!on) return; on = false;
       var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
@@ -887,16 +887,69 @@
 
   /* 읽기 화면 */
   var readUrls = [];
-  function renderReader() {
-    var o = draft.orig, r = $('reader'), d = new Date(o.at);
-    revokeAll(readUrls); r.textContent = '';
-    r.appendChild(el('h2', 'r-date', fLong.format(d)));
-    var hq = query.trim();
-    var meta = el('p', 'r-meta'); meta.appendChild(el('span', 'm', fTime.format(d)));
+  /* 읽기 화면 윗부분: 카드가 쌓인 모양. 좌우로 넘기면 이웃 일기로 이동합니다 (왼쪽으로 = 더 예전, 오른쪽으로 = 더 최근). */
+  var navDir = 0;
+  function deckIndex() { if (!draft || !view.rows) return -1; for (var i = 0; i < view.rows.length; i++) if (view.rows[i].id === draft.id) return i; return -1; }
+  function buildDeck(o, d, hq) {
+    var idx = deckIndex(), total = view.rows ? view.rows.length : 0;
+    var deck = el('div', 'deck'); deck.id = 'deck';
+    var older = idx > -1 ? total - 1 - idx : 0;
+    if (older >= 2) deck.appendChild(el('div', 'dback b2'));
+    if (older >= 1) deck.appendChild(el('div', 'dback b1'));
+    var card = el('div', 'dcard'); card.setAttribute('aria-label', fLong.format(d));
+    var top = el('div', 'd-top'), left = el('div');
+    left.appendChild(el('div', 'd-day', String(d.getDate())));
+    left.appendChild(el('div', 'd-ym', fMonth.format(d) + ' · ' + new Intl.DateTimeFormat('ko-KR', { weekday: 'long' }).format(d)));
+    top.appendChild(left);
+    if (idx > -1 && total > 1) top.appendChild(el('span', 'd-count', (idx + 1) + ' / ' + total));
+    card.appendChild(top);
+    var meta = el('div', 'd-meta'); meta.appendChild(el('span', 'm', fTime.format(d)));
     var w = WMAP[o.weather], wt = (w ? w[2] : '') + (o.temp !== '' ? (w ? ' ' : '') + o.temp + '°C' : '');
     if (wt) { var rs = setHl(el('span', 'm'), wt, hq); meta.appendChild(w ? withIco(rs, w[0]) : rs); }
     if (o.place) meta.appendChild(withIco(setHl(el('span', 'm'), o.place, hq), 'pin'));
-    r.appendChild(meta);
+    card.appendChild(meta);
+    deck.appendChild(card);
+    if (navDir) { card.classList.add(navDir > 0 ? 'enter-l' : 'enter-r'); navDir = 0; }
+    attachDeckSwipe(deck, card, idx);
+    return deck;
+  }
+  function attachDeckSwipe(deck, card, idx) {
+    if (idx < 0) return;
+    var sx = 0, sy = 0, t0 = 0, dx = 0, mode = 0;
+    function go(dir) {
+      var tgt = view.rows[idx + dir]; if (!tgt) return;
+      navDir = dir; openEditor(tgt);
+    }
+    deck.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { mode = -1; return; }
+      mode = 0; dx = 0; sx = e.touches[0].clientX; sy = e.touches[0].clientY; t0 = Date.now(); card.classList.remove('settle');
+    }, { passive: true });
+    deck.addEventListener('touchmove', function (e) {
+      if (mode === -1 || !e.touches.length) return;
+      var mx = e.touches[0].clientX - sx, my = e.touches[0].clientY - sy;
+      if (mode === 0) { if (Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my)) mode = 1; else if (Math.abs(my) > 8) { mode = -1; return; } else return; }
+      e.preventDefault();
+      var dir = mx < 0 ? 1 : -1, has = !!view.rows[idx + dir];
+      dx = has ? mx : mx * 0.25;
+      card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 24) + 'deg)';
+    }, { passive: false });
+    function end() {
+      if (mode !== 1) { mode = 0; return; }
+      mode = 0;
+      var dir = dx < 0 ? 1 : -1, v = Math.abs(dx) / Math.max(1, Date.now() - t0), has = !!view.rows[idx + dir];
+      card.classList.add('settle');
+      if (has && (Math.abs(dx) > 80 || (v > 0.5 && Math.abs(dx) > 30))) {
+        card.style.transform = 'translateX(' + (dir > 0 ? -1 : 1) * (deck.offsetWidth + 40) + 'px) rotate(' + (dir > 0 ? -8 : 8) + 'deg)'; card.style.opacity = '0';
+        setTimeout(function () { go(dir); }, 170);
+      } else card.style.transform = '';
+    }
+    deck.addEventListener('touchend', end); deck.addEventListener('touchcancel', end);
+  }
+  function renderReader() {
+    var o = draft.orig, r = $('reader'), d = new Date(o.at);
+    revokeAll(readUrls); r.textContent = '';
+    var hq = query.trim();
+    r.appendChild(buildDeck(o, d, hq));
     if (o.text) r.appendChild(setHl(el('div', 'r-text'), o.text, hq));
     var n = o.photos.length;
     if (n) {
@@ -1092,7 +1145,7 @@
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 30 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 31 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
     $('titleIn').value = getTitle(); $('titleMsg').textContent = ''; syncTitleUi(); $('sheetWrap').firstElementChild && ($('sheetWrap').firstElementChild.scrollTop = 0);
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}

@@ -191,6 +191,24 @@ textarea.input { min-height: 240px; resize: none; padding: 14px; font: 400 17px/
 .icon-btn svg { width: 18px; height: 18px; }
 
 /* 읽기 화면 */
+.deck { position: relative; margin: 6px 0 12px; padding-bottom: 24px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.dcard { position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; min-height: 176px; padding: 22px 22px 20px; border-radius: 26px; background: var(--accent); color: var(--accent-fg); box-shadow: 0 14px 30px rgba(60, 24, 120, 0.28); will-change: transform; }
+.dback { position: absolute; left: 0; right: 0; top: 0; bottom: 24px; border-radius: 26px; background: color-mix(in srgb, var(--accent) 58%, var(--bg)); box-shadow: 0 8px 18px rgba(60, 24, 120, 0.14); }
+.dback.b1 { z-index: 2; transform: translateY(12px) scale(0.94); }
+.dback.b2 { z-index: 1; transform: translateY(24px) scale(0.88); background: color-mix(in srgb, var(--accent) 34%, var(--bg)); }
+.dcard.settle { transition: transform .2s ease, opacity .2s ease; }
+.dcard.enter-l { animation: dEnterL .26s ease-out; } .dcard.enter-r { animation: dEnterR .26s ease-out; }
+@keyframes dEnterL { from { transform: translateX(60px) rotate(3deg); opacity: 0; } }
+@keyframes dEnterR { from { transform: translateX(-60px) rotate(-3deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dcard.enter-l, .dcard.enter-r { animation: none; } }
+.d-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.d-day { font: 700 64px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.d-ym { margin-top: 8px; font-size: 15px; opacity: .88; }
+.d-count { flex: none; padding: 4px 11px; border-radius: 999px; background: var(--lime); color: var(--lime-fg); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.d-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.d-meta .m + .m::before { content: "·"; margin-right: 8px; opacity: .7; }
+.d-meta .has-ico { color: inherit; }
+.d-meta mark { color: var(--lime-fg); }
 .reader { padding-bottom: 24px; }
 .r-date { margin: 8px 0 6px; font: 700 26px/1.35 var(--font-display); text-wrap: balance; }
 .r-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
