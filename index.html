@@ -6,8 +6,8 @@
 <title>내 일기장</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.open-meteo.com https://nominatim.openstreetmap.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <script src="theme-init.js"></script>
-<meta name="theme-color" content="#E8E0EF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#100C13" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#E9E6EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#18141D" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="일기장">
@@ -31,21 +31,21 @@ body { max-width: 100%; overflow-x: clip; }
 input[type="datetime-local"].input { -webkit-appearance: none; appearance: none; display: block; text-align: left; }
 /* Layout: 읽기 화면은 날짜 제목, 한 줄 정보, 본문, 사진 순서. 색은 중립 70%, 바이올렛 20%, 라임 10%. */
 :root {
-  --bg: #E8E0EF; --surface: #F7F1FA; --fg: #24182A; --muted: #726579;
-  --line: #CFC6D5; --accent: #783DDE; --accent-fg: #FFFFFF; --chip: #E9DDF7;
+  --bg: #E9E6EE; --surface: #FBFAFD; --fg: #24182A; --muted: #726579;
+  --line: #D2CED9; --accent: #783DDE; --accent-fg: #FFFFFF; --chip: #E9DDF7;
   --lime: #B9EA4C; --lime-fg: #24182A; --danger: #B3365A;
-  --paper: #FFFFFF; --paper2: #F2F1F4; --paper3: #E7E5EA;
+  --paper: #FBFAFD; --paper2: #F0EDF4; --paper3: #E3DFE9; --paper-line: transparent;
   --font-body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
   --font-display: 'Hahmlet Variable', var(--font-body);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #100C13; --surface: #1D1622; --fg: #F4EEF4; --muted: #AA9EAA; --line: #343037; --accent: #A56BFF; --accent-fg: #100C13; --chip: #332445; --lime: #C8F45A; --lime-fg: #14110F; --danger: #FF7A9C; --paper: #262429; --paper2: #201E24; --paper3: #1A181D;
+    --bg: #18141D; --surface: #26222D; --fg: #F4EEF4; --muted: #AA9EAA; --line: #38333F; --accent: #A56BFF; --accent-fg: #100C13; --chip: #332445; --lime: #C8F45A; --lime-fg: #14110F; --danger: #FF7A9C; --paper: #2B2732; --paper2: #231F2A; --paper3: #1D1A23; --paper-line: rgba(255, 255, 255, 0.09);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #100C13; --surface: #1D1622; --fg: #F4EEF4; --muted: #AA9EAA; --line: #343037; --accent: #A56BFF; --accent-fg: #100C13; --chip: #332445; --lime: #C8F45A; --lime-fg: #14110F; --danger: #FF7A9C; --paper: #262429; --paper2: #201E24; --paper3: #1A181D;
+  --bg: #18141D; --surface: #26222D; --fg: #F4EEF4; --muted: #AA9EAA; --line: #38333F; --accent: #A56BFF; --accent-fg: #100C13; --chip: #332445; --lime: #C8F45A; --lime-fg: #14110F; --danger: #FF7A9C; --paper: #2B2732; --paper2: #231F2A; --paper3: #1D1A23; --paper-line: rgba(255, 255, 255, 0.09);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -193,8 +193,8 @@ textarea.input { min-height: 240px; resize: none; padding: 14px; font: 400 17px/
 
 /* 읽기 화면 */
 .deck { position: relative; margin: 26px 0 8px; touch-action: pan-y; }
-.dcard { position: relative; z-index: 3; min-height: 62vh; padding: 22px 20px 28px; border-radius: 26px; background: var(--paper); box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.08), 0 12px 28px rgba(0, 0, 0, 0.12); will-change: transform; }
-.dback { position: absolute; bottom: 0; transform-origin: 50% 0; border-radius: 26px; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08); }
+.dcard { position: relative; z-index: 3; min-height: 62vh; padding: 22px 20px 28px; border-radius: 26px; background: var(--paper); border: 1px solid var(--paper-line); box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.08), 0 12px 28px rgba(0, 0, 0, 0.12); will-change: transform; }
+.dback { position: absolute; bottom: 0; border: 1px solid var(--paper-line); transform-origin: 50% 0; border-radius: 26px; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08); }
 .dback.b1 { z-index: 2; background: var(--paper2); }
 .dback.b2 { z-index: 1; background: var(--paper3); }
 .dcard.settle { transition: transform .2s ease, opacity .2s ease; }
