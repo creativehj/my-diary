@@ -86,7 +86,7 @@ mark { background: var(--lime); color: var(--lime-fg); border-radius: 3px; paddi
 .day b { display: block; font: 700 28px/1 var(--font-display); font-variant-numeric: tabular-nums; }
 .day span { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.excerpt { margin: 4px 0 0; font: 400 16px/1.7 var(--font-display); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+.excerpt { margin: 4px 0 0; font: 400 16px/1.7 var(--font-display); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word; word-break: keep-all; line-break: strict; }
 .thumbs { display: flex; gap: 6px; margin-top: 10px; min-height: 56px; }
 .thumbs img, .thumbs .more { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: var(--chip); }
 .thumbs .more { display: grid; place-items: center; font-size: 13px; color: var(--muted); }
@@ -157,6 +157,8 @@ textarea.input { min-height: 240px; resize: none; padding: 14px; font: 400 17px/
 .ctx-text #ctxSub span { display: inline-flex; align-items: center; gap: 5px; flex: 0 1 auto; min-width: 0; }
 .card.rep .day b { opacity: .22; }
 .card.rep .day span { visibility: hidden; }
+.excerpt, .r-text, .qline, #text { text-wrap: pretty; }
+#text { word-break: keep-all; overflow-wrap: break-word; line-break: strict; }
 .hint { min-height: 1.4em; margin: 10px 0 0; font-size: 14px; color: var(--danger); }
 .danger { margin-top: 28px; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: none; color: var(--danger); }
 
@@ -175,7 +177,7 @@ textarea.input { min-height: 240px; resize: none; padding: 14px; font: 400 17px/
 .r-date { margin: 8px 0 6px; font: 700 26px/1.35 var(--font-display); text-wrap: balance; }
 .r-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .r-meta .m + .m::before { content: "·"; margin-right: 8px; }
-.r-text { margin: 22px 0 0; font: 400 18px/1.9 var(--font-display); white-space: pre-wrap; overflow-wrap: anywhere; }
+.r-text { margin: 22px 0 0; font: 400 18px/1.9 var(--font-display); white-space: pre-wrap; overflow-wrap: break-word; word-break: keep-all; line-break: strict; }
 .r-photos { margin-top: 26px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .r-photos button { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--chip); }
 .r-photos img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -213,7 +215,7 @@ textarea.input { min-height: 240px; resize: none; padding: 14px; font: 400 17px/
 .bk-out { margin-top: 4px; }
 .bk-out p { margin: 6px 0 10px; }
 .bk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
-.bk-row span { min-width: 0; overflow-wrap: anywhere; }
+.bk-row span { min-width: 0; overflow-wrap: break-word; word-break: keep-all; line-break: strict; }
 
 /* 백업 시트 */
 .sheet-wrap { position: fixed; inset: 0; z-index: 30; background: rgba(16, 12, 19, 0.55); display: flex; align-items: flex-end; justify-content: center; }
