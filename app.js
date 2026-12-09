@@ -1071,7 +1071,7 @@
   /* 입력칸 밖을 누르거나 화면을 끌기 시작하면 키보드를 내립니다. */
   document.addEventListener('pointerdown', function (e) {
     var a = document.activeElement;
-    if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && !(e.target.closest && e.target.closest('input, textarea, select, #clearSearch'))) a.blur();
+    if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && !(e.target.closest && e.target.closest('input, textarea, select, #clearSearch, .photo-actions'))) a.blur();
   }, { passive: true });
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; });
   window.addEventListener('appinstalled', function () { deferredInstall = null; $('installBtn').hidden = true; });
@@ -1144,12 +1144,15 @@
       closeEditor(); rebuild(true); toast('삭제했어요');
     });
   });
+  /* 글 입력 중(키보드가 열린 상태)에 버튼을 눌러도 입력칸의 포커스를 빼앗지 않는다.
+     포커스가 빠지면 키보드가 내려가며 화면이 움직여서 첫 탭이 버튼을 벗어나 사라진다. */
+  ['camBtn', 'pickBtn'].forEach(function (id) { $(id).addEventListener('mousedown', function (e) { e.preventDefault(); }); });
   $('camBtn').addEventListener('click', function () { $('camInput').click(); });
   $('pickBtn').addEventListener('click', function () { $('pickInput').click(); });
   $('camInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('pickInput').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
 
-  $('verLabel').textContent = '앱 버전 36 (화면 코드 기준)';
+  $('verLabel').textContent = '앱 버전 37 (화면 코드 기준)';
   $('openBackup').addEventListener('click', function () {
     $('titleIn').value = getTitle(); $('titleMsg').textContent = ''; syncTitleUi(); $('sheetWrap').firstElementChild && ($('sheetWrap').firstElementChild.scrollTop = 0);
     var last = null; try { last = localStorage.getItem('diary-last-backup'); } catch (e) {}
